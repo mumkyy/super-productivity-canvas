@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Canvas Assignment Sync</title>
+    <style>
+      :root {
+        --gap: var(--s2, 16px);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: var(--gap);
+        font-family: var(--font-primary-stack, system-ui, sans-serif);
+        color: var(--text-color, #eee);
+        background: transparent;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+      h1 {
+        font-size: 18px;
+        margin: 0 0 var(--gap);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .card {
+        background: var(--card-bg, rgba(255, 255, 255, 0.05));
+        border-radius: var(--card-border-radius, 8px);
+        padding: var(--gap);
+        margin-bottom: var(--gap);
+        box-shadow: var(--whiteframe-shadow-2dp, 0 1px 3px rgba(0, 0, 0, 0.3));
+      }
+      label {
+        display: block;
+        font-weight: 600;
+        margin: 0 0 4px;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        opacity: 0.8;
+      }
+      .field {
+        margin-bottom: 12px;
+      }
+      input,
+      select {
+        width: 100%;
+        padding: 8px 10px;
+        border: 1px solid var(--divider-color, rgba(255, 255, 255, 0.2));
+        border-radius: 4px;
+        background: var(--bg, rgba(0, 0, 0, 0.2));
+        color: inherit;
+        font: inherit;
+      }
+      input:focus,
+      select:focus {
+        outline: none;
+        border-color: var(--c-primary, #4a90d9);
+      }
+      .options .check {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        font-weight: 400;
+        text-transform: none;
+        letter-spacing: 0;
+        font-size: 13px;
+        opacity: 1;
+        margin-bottom: 8px;
+        cursor: pointer;
+      }
+      .options .check input {
+        width: auto;
+        margin-top: 2px;
+        flex: none;
+      }
+      .hint {
+        font-size: 12px;
+        opacity: 0.6;
+        margin: 4px 0 0;
+      }
+      .row {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      button {
+        font: inherit;
+        font-weight: 600;
+        border: none;
+        border-radius: 4px;
+        padding: 9px 16px;
+        cursor: pointer;
+        background: var(--card-bg, rgba(255, 255, 255, 0.1));
+        color: inherit;
+      }
+      button.primary {
+        background: var(--c-primary, #4a90d9);
+        color: #fff;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      .banner {
+        padding: 10px 12px;
+        border-radius: 4px;
+        margin-bottom: var(--gap);
+        font-size: 13px;
+        background: var(--c-warn, #b8860b);
+        color: #fff;
+      }
+      .results {
+        font-size: 13px;
+      }
+      .results .summary {
+        font-weight: 600;
+        margin-bottom: 8px;
+      }
+      .item {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 6px 0;
+        border-top: 1px solid var(--divider-color, rgba(255, 255, 255, 0.1));
+      }
+      .item .meta {
+        opacity: 0.7;
+        white-space: nowrap;
+        font-size: 12px;
+      }
+      .tag {
+        display: inline-block;
+        font-size: 10px;
+        font-weight: 700;
+        padding: 1px 6px;
+        border-radius: 10px;
+        text-transform: uppercase;
+        margin-right: 6px;
+      }
+      .tag.new {
+        background: var(--c-primary, #4a90d9);
+        color: #fff;
+      }
+      .tag.updated {
+        background: rgba(255, 255, 255, 0.2);
+      }
+      .tag.archived {
+        background: rgba(255, 255, 255, 0.12);
+        opacity: 0.8;
+      }
+      .tag.error {
+        background: var(--c-warn, #c0392b);
+        color: #fff;
+      }
+      .muted {
+        opacity: 0.6;
+      }
+      .status {
+        font-size: 13px;
+        margin: 10px 0 0;
+        min-height: 1.2em;
+      }
+      .status.error {
+        color: var(--c-warn, #e57373);
+        font-weight: 600;
+      }
+      .status.ok {
+        color: var(--c-primary, #81c784);
+      }
+      .course-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 6px;
+      }
+      .course-actions {
+        display: flex;
+        gap: 14px;
+        margin: 4px 0 8px;
+        font-size: 13px;
+      }
+      .course-actions a,
+      a.link {
+        color: var(--c-primary, #4a90d9);
+        text-decoration: none;
+      }
+      .course-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 0;
+        font-size: 13px;
+        cursor: pointer;
+      }
+      .course-row input {
+        width: auto;
+        flex: none;
+      }
+      .course-row .off {
+        font-size: 11px;
+        opacity: 0.6;
+        margin-left: auto;
+        white-space: nowrap;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>🎓 Canvas Assignment Sync</h1>
+
+    <div id="platformBanner" class="banner" style="display: none">
+      This plugin needs the <strong>desktop app</strong> to reach Canvas. Node
+      execution isn't available on this platform, so syncing is disabled.
+    </div>
+
+    <div class="card">
+      <div class="field">
+        <label for="baseUrl">Canvas URL</label>
+        <input
+          id="baseUrl"
+          type="text"
+          placeholder="https://yourschool.instructure.com"
+          autocomplete="off"
+        />
+        <p class="hint">Your school's Canvas address, e.g. https://canvas.school.edu</p>
+      </div>
+      <div class="field">
+        <label for="token">Access token</label>
+        <input id="token" type="password" placeholder="Canvas API token" autocomplete="off" />
+        <p class="hint">
+          Canvas → Account → Settings → "+ New Access Token". Stored in plugin data.
+        </p>
+      </div>
+      <div class="field">
+        <label for="includeMode">Which assignments</label>
+        <select id="includeMode">
+          <option value="dated">Only ones with a due date</option>
+          <option value="undated">Only ones without a due date</option>
+          <option value="all">All assignments</option>
+        </select>
+        <p class="hint">No-due-date assignments are added unscheduled (no date set).</p>
+      </div>
+      <div class="field">
+        <label for="days">Days ahead</label>
+        <input id="days" type="number" min="1" max="365" value="60" />
+        <p class="hint">For dated assignments: only import those due within this many days.</p>
+      </div>
+      <div class="field">
+        <label for="estimate">Default time estimate (minutes)</label>
+        <input id="estimate" type="number" min="0" max="1440" placeholder="none" />
+        <p class="hint">Optional. Pre-fills each task's estimate. Leave blank for none.</p>
+      </div>
+
+      <div class="field options">
+        <label class="check">
+          <input id="optInSession" type="checkbox" checked />
+          <span>Only import from courses currently in session</span>
+        </label>
+        <label class="check">
+          <input id="optOverdue" type="checkbox" />
+          <span>Include overdue assignments (past their due date)</span>
+        </label>
+        <label class="check">
+          <input id="optSkipSubmitted" type="checkbox" checked />
+          <span>Skip assignments I've already submitted</span>
+        </label>
+        <label class="check">
+          <input id="optExactTime" type="checkbox" checked />
+          <span>Schedule at the exact due time (off = whole-day, no reminder)</span>
+        </label>
+        <label class="check">
+          <input id="optTag" type="checkbox" />
+          <span>Tag every imported task with "Canvas"</span>
+        </label>
+      </div>
+
+      <div class="row">
+        <button id="saveBtn">Save settings</button>
+        <button id="syncBtn" class="primary">Sync now</button>
+      </div>
+      <p id="status" class="status"></p>
+    </div>
+
+    <div class="card">
+      <div class="course-head">
+        <strong>Courses</strong>
+        <button id="refreshCoursesBtn" type="button">Refresh courses</button>
+      </div>
+      <p class="hint" id="coursesHint">
+        Load your courses, then check the ones to sync. If you select none, the options
+        above (e.g. "only in session") decide which courses are used.
+      </p>
+      <div class="course-actions" id="courseActions" style="display: none">
+        <a href="#" id="selectAll">All</a>
+        <a href="#" id="selectNone">None</a>
+        <a href="#" id="selectInSession">In-session</a>
+      </div>
+      <div id="courseList"></div>
+    </div>
+
+    <div id="results" class="card results" style="display: none"></div>
+
+    <p id="lastSync" class="muted" style="font-size: 12px"></p>
+
+    <script>
+      // PluginAPI is injected as a global by the host and may not exist yet when this
+      // script first runs, so we never cache it at load time — always read it live.
+      let PA = null;
+      const $ = (id) => document.getElementById(id);
+      const baseUrlEl = $('baseUrl');
+      const tokenEl = $('token');
+      const daysEl = $('days');
+      const includeModeEl = $('includeMode');
+      const estimateEl = $('estimate');
+      const optInSessionEl = $('optInSession');
+      const optOverdueEl = $('optOverdue');
+      const optSkipSubmittedEl = $('optSkipSubmitted');
+      const optExactTimeEl = $('optExactTime');
+      const optTagEl = $('optTag');
+      const saveBtn = $('saveBtn');
+      const syncBtn = $('syncBtn');
+      const resultsEl = $('results');
+      const lastSyncEl = $('lastSync');
+      const statusEl = $('status');
+      const refreshCoursesBtn = $('refreshCoursesBtn');
+      const courseListEl = $('courseList');
+      const courseActionsEl = $('courseActions');
+
+      // Courses shown in the picker: [{ id, name, inSession }]. Populated from the
+      // saved cache on open and refreshed from Canvas on demand.
+      let availableCourses = [];
+
+      function setStatus(msg, kind) {
+        statusEl.textContent = msg || '';
+        statusEl.className = 'status' + (kind ? ' ' + kind : '');
+      }
+
+      // Surface feedback both as a snackbar (if available) and visibly in the panel,
+      // so a failure is never silent.
+      function notifyUser(msg, type) {
+        try {
+          if (PA && typeof PA.showSnack === 'function') {
+            PA.showSnack({ msg: msg, type: type || 'INFO' });
+          }
+        } catch (e) {
+          /* ignore */
+        }
+        setStatus(msg, type === 'ERROR' ? 'error' : type === 'SUCCESS' ? 'ok' : '');
+      }
+
+      const DEFAULTS = {
+        baseUrl: '',
+        token: '',
+        days: 60,
+        includeMode: 'dated', // 'dated' | 'undated' | 'all'
+        estimateMin: null, // default time estimate per task, in minutes
+        onlyInSession: true, // restrict to courses whose term/dates bracket today
+        includeOverdue: false,
+        skipSubmitted: true,
+        scheduleExactTime: true, // dueWithTime vs whole-day dueDay
+        tagCanvas: false,
+        selectedCourseIds: [], // explicit course picks; empty = use onlyInSession
+        coursesCache: [], // last-loaded [{ id, name, inSession }] for the picker
+        courseProjects: {}, // canvasCourseId -> spProjectId
+        syncedTasks: {}, // canvasAssignmentId -> spTaskId
+        canvasTagId: null, // cached SP tag id for the "Canvas" tag
+        lastSync: null,
+      };
+
+      // Reads the current form state into a config object (merged onto saved data).
+      function readForm(cfg) {
+        cfg.baseUrl = baseUrlEl.value.trim();
+        cfg.token = tokenEl.value.trim();
+        cfg.days = Math.max(1, parseInt(daysEl.value, 10) || 60);
+        cfg.includeMode = includeModeEl.value;
+        const est = parseInt(estimateEl.value, 10);
+        cfg.estimateMin = estimateEl.value.trim() === '' || isNaN(est) ? null : Math.max(0, est);
+        cfg.onlyInSession = optInSessionEl.checked;
+        cfg.includeOverdue = optOverdueEl.checked;
+        cfg.skipSubmitted = optSkipSubmittedEl.checked;
+        cfg.scheduleExactTime = optExactTimeEl.checked;
+        cfg.tagCanvas = optTagEl.checked;
+        // Only override the saved selection once the picker has rendered courses.
+        if (availableCourses.length) cfg.selectedCourseIds = selectedFromDom();
+        if (availableCourses.length) cfg.coursesCache = availableCourses;
+        return cfg;
+      }
+
+      function selectedFromDom() {
+        const ids = [];
+        courseListEl.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+          if (cb.checked) ids.push(cb.value);
+        });
+        return ids;
+      }
+
+      async function loadCfg() {
+        let raw = null;
+        try {
+          raw = await PA.loadSyncedData();
+        } catch (e) {
+          /* first run */
+        }
+        const parsed = raw ? JSON.parse(raw) : {};
+        return Object.assign({}, DEFAULTS, parsed, {
+          courseProjects: parsed.courseProjects || {},
+          syncedTasks: parsed.syncedTasks || {},
+          selectedCourseIds: parsed.selectedCourseIds || [],
+          coursesCache: parsed.coursesCache || [],
+        });
+      }
+
+      async function saveCfg(cfg) {
+        await PA.persistDataSynced(JSON.stringify(cfg));
+      }
+
+      function fmtDate(iso) {
+        const d = new Date(iso);
+        if (isNaN(d)) return '';
+        return d.toLocaleString(undefined, {
+          month: 'short',
+          day: 'numeric',
+          hour: 'numeric',
+          minute: '2-digit',
+        });
+      }
+
+      function setBusy(busy) {
+        syncBtn.disabled = busy;
+        saveBtn.disabled = busy;
+        syncBtn.textContent = busy ? 'Syncing…' : 'Sync now';
+      }
+
+      // Builds the Node script string that runs in the Electron host to call Canvas.
+      // It pulls every assignment (dated and undated) from each active course, with
+      // submission status and points; all option-based filtering happens in the panel.
+      function buildNodeScript(baseUrl, token, onlyInSession, selectedIds) {
+        return (
+          'const https = require("https");\n' +
+          'const BASE = ' + JSON.stringify(baseUrl.replace(/\/+$/, '')) + ';\n' +
+          'const TOKEN = ' + JSON.stringify(token) + ';\n' +
+          'const ONLY_IN_SESSION = ' + JSON.stringify(!!onlyInSession) + ';\n' +
+          'const SELECTED_IDS = ' + JSON.stringify((selectedIds || []).map(String)) + ';\n' +
+          'function getPage(url) {\n' +
+          '  return new Promise((resolve, reject) => {\n' +
+          '    https.get(url, { headers: { Authorization: "Bearer " + TOKEN, Accept: "application/json" } }, (res) => {\n' +
+          '      let data = "";\n' +
+          '      res.on("data", (c) => (data += c));\n' +
+          '      res.on("end", () => {\n' +
+          '        if (res.statusCode < 200 || res.statusCode >= 300) {\n' +
+          '          return reject(new Error("HTTP " + res.statusCode + ": " + data.slice(0, 300)));\n' +
+          '        }\n' +
+          '        let json;\n' +
+          '        try { json = JSON.parse(data); } catch (e) { return reject(new Error("Invalid JSON from Canvas")); }\n' +
+          '        const link = res.headers.link || "";\n' +
+          '        const m = link.match(/<([^>]+)>;\\s*rel="next"/);\n' +
+          '        resolve({ json: json, next: m ? m[1] : null });\n' +
+          '      });\n' +
+          '    }).on("error", reject);\n' +
+          '  });\n' +
+          '}\n' +
+          'async function getAll(path) {\n' +
+          '  let url = BASE + path;\n' +
+          '  let out = [];\n' +
+          '  let guard = 0;\n' +
+          '  while (url && guard++ < 50) {\n' +
+          '    const r = await getPage(url);\n' +
+          '    out = out.concat(Array.isArray(r.json) ? r.json : []);\n' +
+          '    url = r.next;\n' +
+          '  }\n' +
+          '  return out;\n' +
+          '}\n' +
+          'function isSubmitted(s) {\n' +
+          '  if (!s) return false;\n' +
+          '  if (s.submitted_at) return true;\n' +
+          '  return ["submitted", "graded", "pending_review", "complete"].indexOf(s.workflow_state) !== -1;\n' +
+          '}\n' +
+          'function inSession(c) {\n' +
+          '  const now = Date.now();\n' +
+          '  const term = c.term || {};\n' +
+          '  const start = c.start_at || term.start_at;\n' +
+          '  const end = c.end_at || term.end_at;\n' +
+          '  if (start && now < new Date(start).getTime()) return false;\n' +
+          '  if (end && now > new Date(end).getTime()) return false;\n' +
+          '  return true;\n' +
+          '}\n' +
+          'async function fetchCourse(c) {\n' +
+          '  const cid = String(c.id);\n' +
+          '  const cname = c.name || ("Course " + cid);\n' +
+          '  let list = [];\n' +
+          '  try {\n' +
+          '    list = await getAll("/api/v1/courses/" + cid + "/assignments?per_page=100&include[]=submission");\n' +
+          '  } catch (e) {\n' +
+          '    return []; // skip courses we cannot read (e.g. concluded/restricted)\n' +
+          '  }\n' +
+          '  return list.map((a) => ({\n' +
+          '    canvasId: String(a.id),\n' +
+          '    courseId: cid,\n' +
+          '    courseName: cname,\n' +
+          '    title: a.name || "Assignment",\n' +
+          '    dueAt: a.due_at || null,\n' +
+          '    url: a.html_url || null,\n' +
+          '    submitted: isSubmitted(a.submission),\n' +
+          '    points: a.points_possible != null ? a.points_possible : null,\n' +
+          '  }));\n' +
+          '}\n' +
+          'async function run() {\n' +
+          '  let courses = await getAll("/api/v1/courses?enrollment_state=active&state[]=available&include[]=term&per_page=100");\n' +
+          '  if (SELECTED_IDS.length) {\n' +
+          '    const set = {};\n' +
+          '    SELECTED_IDS.forEach((id) => { set[id] = true; });\n' +
+          '    courses = courses.filter((c) => set[String(c.id)]);\n' +
+          '  } else if (ONLY_IN_SESSION) {\n' +
+          '    courses = courses.filter(inSession);\n' +
+          '  }\n' +
+          '  // Fetch every course in parallel so we stay well under the host call timeout.\n' +
+          '  const lists = await Promise.all(courses.map(fetchCourse));\n' +
+          '  const assignments = lists.reduce((acc, l) => acc.concat(l), []);\n' +
+          '  return { assignments: assignments, courseCount: courses.length };\n' +
+          '}\n' +
+          'return run();\n'
+        );
+      }
+
+      // Lightweight fetch of just the course list (no assignments) for the picker.
+      function buildCoursesScript(baseUrl, token) {
+        return (
+          'const https = require("https");\n' +
+          'const BASE = ' + JSON.stringify(baseUrl.replace(/\/+$/, '')) + ';\n' +
+          'const TOKEN = ' + JSON.stringify(token) + ';\n' +
+          'function getPage(url) {\n' +
+          '  return new Promise((resolve, reject) => {\n' +
+          '    https.get(url, { headers: { Authorization: "Bearer " + TOKEN, Accept: "application/json" } }, (res) => {\n' +
+          '      let data = "";\n' +
+          '      res.on("data", (c) => (data += c));\n' +
+          '      res.on("end", () => {\n' +
+          '        if (res.statusCode < 200 || res.statusCode >= 300) {\n' +
+          '          return reject(new Error("HTTP " + res.statusCode + ": " + data.slice(0, 300)));\n' +
+          '        }\n' +
+          '        let json;\n' +
+          '        try { json = JSON.parse(data); } catch (e) { return reject(new Error("Invalid JSON from Canvas")); }\n' +
+          '        const link = res.headers.link || "";\n' +
+          '        const m = link.match(/<([^>]+)>;\\s*rel="next"/);\n' +
+          '        resolve({ json: json, next: m ? m[1] : null });\n' +
+          '      });\n' +
+          '    }).on("error", reject);\n' +
+          '  });\n' +
+          '}\n' +
+          'async function getAll(path) {\n' +
+          '  let url = BASE + path;\n' +
+          '  let out = [];\n' +
+          '  let guard = 0;\n' +
+          '  while (url && guard++ < 50) {\n' +
+          '    const r = await getPage(url);\n' +
+          '    out = out.concat(Array.isArray(r.json) ? r.json : []);\n' +
+          '    url = r.next;\n' +
+          '  }\n' +
+          '  return out;\n' +
+          '}\n' +
+          'function inSession(c) {\n' +
+          '  const now = Date.now();\n' +
+          '  const term = c.term || {};\n' +
+          '  const start = c.start_at || term.start_at;\n' +
+          '  const end = c.end_at || term.end_at;\n' +
+          '  if (start && now < new Date(start).getTime()) return false;\n' +
+          '  if (end && now > new Date(end).getTime()) return false;\n' +
+          '  return true;\n' +
+          '}\n' +
+          'async function run() {\n' +
+          '  const courses = await getAll("/api/v1/courses?enrollment_state=active&state[]=available&include[]=term&per_page=100");\n' +
+          '  return { courses: courses.map((c) => ({ id: String(c.id), name: c.name || ("Course " + c.id), inSession: inSession(c) })) };\n' +
+          '}\n' +
+          'return run();\n'
+        );
+      }
+
+      // Renders the course checkboxes. selectedSet is a {id:true} map of checked courses.
+      function renderCourseList(selectedSet) {
+        courseListEl.innerHTML = '';
+        if (!availableCourses.length) {
+          courseActionsEl.style.display = 'none';
+          return;
+        }
+        courseActionsEl.style.display = 'flex';
+        availableCourses.forEach((c) => {
+          const row = document.createElement('label');
+          row.className = 'course-row';
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.value = c.id;
+          cb.checked = !!selectedSet[c.id];
+          const name = document.createElement('span');
+          name.textContent = c.name;
+          row.appendChild(cb);
+          row.appendChild(name);
+          if (!c.inSession) {
+            const off = document.createElement('span');
+            off.className = 'off';
+            off.textContent = 'not in session';
+            row.appendChild(off);
+          }
+          courseListEl.appendChild(row);
+        });
+      }
+
+      function setAllChecks(predicate) {
+        const boxes = courseListEl.querySelectorAll('input[type="checkbox"]');
+        boxes.forEach((cb, i) => {
+          cb.checked = predicate(availableCourses[i]);
+        });
+      }
+
+      async function loadCourses() {
+        const cfg = readForm(await loadCfg());
+        if (!cfg.baseUrl || !cfg.token) {
+          notifyUser('Enter your Canvas URL and access token first.', 'ERROR');
+          return;
+        }
+        if (typeof PA.executeNodeScript !== 'function') {
+          notifyUser('Loading courses requires the desktop app.', 'ERROR');
+          return;
+        }
+        refreshCoursesBtn.disabled = true;
+        setStatus('Loading courses…');
+        try {
+          const res = await PA.executeNodeScript({
+            script: buildCoursesScript(cfg.baseUrl, cfg.token),
+            timeout: 14000,
+          });
+          if (!res || !res.success) {
+            const err = res && res.error;
+            const msg = typeof err === 'string' ? err : err && err.message ? err.message : 'Unknown error';
+            notifyUser('Could not load courses: ' + msg, 'ERROR');
+            return;
+          }
+          availableCourses = (res.result && res.result.courses) || [];
+          // Keep prior picks; default to in-session courses if nothing was chosen before.
+          const prior = cfg.selectedCourseIds || [];
+          const selectedSet = {};
+          if (prior.length) {
+            prior.forEach((id) => (selectedSet[String(id)] = true));
+          } else {
+            availableCourses.forEach((c) => {
+              if (c.inSession) selectedSet[c.id] = true;
+            });
+          }
+          renderCourseList(selectedSet);
+          cfg.coursesCache = availableCourses;
+          await saveCfg(cfg);
+          setStatus(availableCourses.length + ' course(s) loaded.', 'ok');
+        } catch (e) {
+          notifyUser('Could not load courses: ' + (e && e.message ? e.message : e), 'ERROR');
+        } finally {
+          refreshCoursesBtn.disabled = false;
+        }
+      }
+
+      async function resolveProjectId(cfg, projects, projectsById, projectsByTitle, a) {
+        if (!a.courseId) return undefined;
+        let pid = cfg.courseProjects[a.courseId];
+        if (pid && projectsById[pid]) return pid;
+        // Reuse an existing same-named project, else create one.
+        pid = projectsByTitle[a.courseName];
+        if (!pid) {
+          pid = await PA.addProject({ title: a.courseName });
+          // Track it locally so subsequent assignments in this sync reuse it.
+          projectsById[pid] = { id: pid, title: a.courseName };
+          projectsByTitle[a.courseName] = pid;
+        }
+        cfg.courseProjects[a.courseId] = pid;
+        return pid;
+      }
+
+      // Local YYYY-MM-DD for whole-day scheduling (dueDay).
+      function dayStr(ms) {
+        const d = new Date(ms);
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + day;
+      }
+
+      // Finds/creates the "Canvas" tag and caches its id on cfg. Returns id or null.
+      async function ensureCanvasTag(cfg) {
+        if (cfg.canvasTagId) {
+          const tags = await PA.getAllTags();
+          if (tags.some((t) => t.id === cfg.canvasTagId)) return cfg.canvasTagId;
+        }
+        const tags = await PA.getAllTags();
+        const existing = tags.find((t) => t.title === 'Canvas');
+        cfg.canvasTagId = existing ? existing.id : await PA.addTag({ title: 'Canvas' });
+        return cfg.canvasTagId;
+      }
+
+      // A hidden, stable marker embedded in each task's notes so we can recognise our
+      // own imports even if the saved id map is ever lost. Keyed by Canvas assignment id.
+      function markerOf(canvasId) {
+        return '[canvas-sync:' + canvasId + ']';
+      }
+      const MARKER_RE = /\[canvas-sync:([^\]]+)\]/;
+      function markerIdFromNotes(notes) {
+        const m = notes && String(notes).match(MARKER_RE);
+        return m ? m[1] : null;
+      }
+
+      // Scans existing SP tasks for our markers so a re-sync never duplicates, even if
+      // cfg.syncedTasks was wiped. Returns { activeById, archivedIds } maps/sets.
+      async function scanExistingMarkers() {
+        const activeById = {};
+        const archivedIds = {};
+        try {
+          const active = await PA.getTasks();
+          active.forEach((t) => {
+            const id = markerIdFromNotes(t.notes);
+            if (id) activeById[id] = t.id;
+          });
+        } catch (e) {
+          /* getTasks unavailable — fall back to the saved map only */
+        }
+        try {
+          const archived = await PA.getArchivedTasks();
+          archived.forEach((t) => {
+            const id = markerIdFromNotes(t.notes);
+            if (id) archivedIds[id] = true;
+          });
+        } catch (e) {
+          /* archived scan optional */
+        }
+        return { activeById: activeById, archivedIds: archivedIds };
+      }
+
+      // Decides whether an assignment should be imported given the current options.
+      // Returns null to keep it, or a short reason string to skip it.
+      function skipReason(a, cfg, now, windowEnd) {
+        const hasDue = !!a.dueAt;
+        if (cfg.includeMode === 'dated' && !hasDue) return 'no due date';
+        if (cfg.includeMode === 'undated' && hasDue) return 'has due date';
+        if (cfg.skipSubmitted && a.submitted) return 'submitted';
+        if (hasDue) {
+          const dueMs = new Date(a.dueAt).getTime();
+          if (dueMs < now && !cfg.includeOverdue) return 'overdue';
+          if (dueMs > windowEnd) return 'beyond window';
+        }
+        return null;
+      }
+
+      async function sync() {
+        const cfg = readForm(await loadCfg());
+
+        if (!cfg.baseUrl || !cfg.token) {
+          notifyUser('Enter your Canvas URL and access token first.', 'ERROR');
+          return;
+        }
+        if (typeof PA.executeNodeScript !== 'function') {
+          notifyUser('Syncing requires the desktop app.', 'ERROR');
+          return;
+        }
+
+        setBusy(true);
+        setStatus('Fetching assignments from Canvas…');
+        let res;
+        try {
+          res = await PA.executeNodeScript({
+            script: buildNodeScript(cfg.baseUrl, cfg.token, cfg.onlyInSession, cfg.selectedCourseIds),
+            timeout: 14000,
+          });
+        } catch (e) {
+          notifyUser('Sync failed: ' + (e && e.message ? e.message : e), 'ERROR');
+          setBusy(false);
+          return;
+        }
+
+        if (!res || !res.success) {
+          const err = res && res.error;
+          const msg = typeof err === 'string' ? err : err && err.message ? err.message : 'Unknown error';
+          notifyUser('Canvas request failed: ' + msg, 'ERROR');
+          setBusy(false);
+          return;
+        }
+
+        const all = (res.result && res.result.assignments) || [];
+        const now = Date.now();
+        const windowEnd = now + cfg.days * 86400000;
+        const assignments = all.filter((a) => skipReason(a, cfg, now, windowEnd) === null);
+        let skipped = all.length - assignments.length;
+
+        setStatus('Importing ' + assignments.length + ' assignment(s)…');
+
+        const tagId = cfg.tagCanvas ? await ensureCanvasTag(cfg) : null;
+        const estimateMs = cfg.estimateMin ? cfg.estimateMin * 60000 : undefined;
+
+        const projects = await PA.getAllProjects();
+        const projectsById = {};
+        const projectsByTitle = {};
+        projects.forEach((p) => {
+          projectsById[p.id] = p;
+          projectsByTitle[p.title] = p.id;
+        });
+
+        // Recognise tasks we've already created (even if the saved map was lost) and
+        // remember which ones the user already finished + archived.
+        const existing = await scanExistingMarkers();
+
+        let imported = 0,
+          updated = 0,
+          failed = 0;
+        const rows = [];
+
+        for (const a of assignments) {
+          try {
+            // Already done and archived — never resurrect it.
+            if (existing.archivedIds[a.canvasId]) {
+              skipped++;
+              rows.push({ a: a, status: 'archived' });
+              continue;
+            }
+
+            const projectId = await resolveProjectId(cfg, projects, projectsById, projectsByTitle, a);
+            // Build the scheduling patch for this assignment's due date (if any).
+            const sched = {};
+            if (a.dueAt) {
+              const dueMs = new Date(a.dueAt).getTime();
+              if (cfg.scheduleExactTime) sched.dueWithTime = dueMs;
+              else sched.dueDay = dayStr(dueMs);
+            }
+            const hasSched = Object.keys(sched).length > 0;
+            // Prefer the saved map, but fall back to a live task carrying our marker.
+            let existingId = cfg.syncedTasks[a.canvasId] || existing.activeById[a.canvasId];
+
+            if (existingId) {
+              try {
+                if (hasSched) await PA.updateTask(existingId, sched);
+                cfg.syncedTasks[a.canvasId] = existingId; // self-heal the map
+                updated++;
+                rows.push({ a: a, status: 'updated' });
+                continue;
+              } catch (e) {
+                // Task was probably deleted in SP — fall through and re-create it.
+                delete cfg.syncedTasks[a.canvasId];
+              }
+            }
+
+            let notes = a.url ? 'Canvas: ' + a.url : '';
+            if (a.points != null) notes += (notes ? '\n' : '') + 'Points: ' + a.points;
+            notes += (notes ? '\n\n' : '') + markerOf(a.canvasId);
+
+            const taskData = { title: a.title, notes: notes };
+            if (projectId) taskData.projectId = projectId;
+            if (tagId) taskData.tagIds = [tagId];
+            if (estimateMs) taskData.timeEstimate = estimateMs;
+
+            const taskId = await PA.addTask(taskData);
+            if (hasSched) await PA.updateTask(taskId, sched);
+            cfg.syncedTasks[a.canvasId] = taskId;
+            existing.activeById[a.canvasId] = taskId; // guard against dupes within this run
+            imported++;
+            rows.push({ a: a, status: 'new' });
+          } catch (e) {
+            failed++;
+            rows.push({ a: a, status: 'error' });
+          }
+        }
+
+        cfg.lastSync = Date.now();
+        await saveCfg(cfg);
+
+        notifyUser(
+          'Canvas: ' +
+            imported +
+            ' new, ' +
+            updated +
+            ' updated' +
+            (skipped ? ', ' + skipped + ' skipped' : '') +
+            (failed ? ', ' + failed + ' failed' : ''),
+          failed ? 'WARNING' : 'SUCCESS'
+        );
+        renderResults(rows, imported, updated, failed, skipped);
+        renderLastSync(cfg.lastSync);
+        setBusy(false);
+      }
+
+      function renderResults(rows, imported, updated, failed, skipped) {
+        resultsEl.style.display = 'block';
+        if (!rows.length) {
+          resultsEl.innerHTML =
+            '<div class="summary">Nothing matched your filters' +
+            (skipped ? ' (' + skipped + ' skipped)' : '') +
+            '.</div>' +
+            '<div class="muted">Try a wider "days ahead", a different "which assignments" mode, ' +
+            'or turn off "skip submitted".</div>';
+          return;
+        }
+        let html =
+          '<div class="summary">' +
+          imported +
+          ' new · ' +
+          updated +
+          ' updated' +
+          (skipped ? ' · ' + skipped + ' skipped' : '') +
+          (failed ? ' · ' + failed + ' failed' : '') +
+          '</div>';
+        rows.forEach((r) => {
+          html +=
+            '<div class="item"><div><span class="tag ' +
+            r.status +
+            '">' +
+            r.status +
+            '</span>' +
+            escapeHtml(r.a.title) +
+            '<div class="muted" style="font-size:12px">' +
+            escapeHtml(r.a.courseName) +
+            '</div></div>' +
+            '<div class="meta">' +
+            (r.a.dueAt ? fmtDate(r.a.dueAt) : 'no due date') +
+            '</div></div>';
+        });
+        resultsEl.innerHTML = html;
+      }
+
+      function renderLastSync(ts) {
+        if (!ts) {
+          lastSyncEl.textContent = '';
+          return;
+        }
+        lastSyncEl.textContent = 'Last synced: ' + new Date(ts).toLocaleString();
+      }
+
+      function escapeHtml(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+      }
+
+      async function init() {
+        try {
+          if (PA && PA.cfg && PA.cfg.platform && PA.cfg.platform !== 'desktop') {
+            $('platformBanner').style.display = 'block';
+            syncBtn.disabled = true;
+          }
+        } catch (e) {
+          /* ignore */
+        }
+        const cfg = await loadCfg();
+        baseUrlEl.value = cfg.baseUrl || '';
+        tokenEl.value = cfg.token || '';
+        daysEl.value = cfg.days || 60;
+        includeModeEl.value = cfg.includeMode || 'dated';
+        estimateEl.value = cfg.estimateMin != null ? cfg.estimateMin : '';
+        optInSessionEl.checked = cfg.onlyInSession !== false;
+        optOverdueEl.checked = !!cfg.includeOverdue;
+        optSkipSubmittedEl.checked = !!cfg.skipSubmitted;
+        optExactTimeEl.checked = !!cfg.scheduleExactTime;
+        optTagEl.checked = !!cfg.tagCanvas;
+
+        // Restore the cached course picker, with previously checked courses pre-ticked.
+        availableCourses = cfg.coursesCache || [];
+        const selectedSet = {};
+        (cfg.selectedCourseIds || []).forEach((id) => (selectedSet[String(id)] = true));
+        renderCourseList(selectedSet);
+
+        renderLastSync(cfg.lastSync);
+      }
+
+      async function onSave() {
+        try {
+          setStatus('Saving…');
+          const cfg = readForm(await loadCfg());
+          await saveCfg(cfg);
+          notifyUser('Settings saved.', 'SUCCESS');
+        } catch (e) {
+          console.error('[canvas-sync] save failed', e);
+          notifyUser('Save failed: ' + (e && e.message ? e.message : e), 'ERROR');
+        }
+      }
+
+      async function onSync() {
+        try {
+          await sync();
+        } catch (e) {
+          console.error('[canvas-sync] sync failed', e);
+          setBusy(false);
+          notifyUser('Sync failed: ' + (e && e.message ? e.message : e), 'ERROR');
+        }
+      }
+
+      function attachAndInit() {
+        saveBtn.addEventListener('click', onSave);
+        syncBtn.addEventListener('click', onSync);
+        refreshCoursesBtn.addEventListener('click', loadCourses);
+        $('selectAll').addEventListener('click', (e) => {
+          e.preventDefault();
+          setAllChecks(() => true);
+        });
+        $('selectNone').addEventListener('click', (e) => {
+          e.preventDefault();
+          setAllChecks(() => false);
+        });
+        $('selectInSession').addEventListener('click', (e) => {
+          e.preventDefault();
+          setAllChecks((c) => !!(c && c.inSession));
+        });
+        init().catch((e) => {
+          console.error('[canvas-sync] init failed', e);
+          setStatus('Init error: ' + (e && e.message ? e.message : e), 'error');
+        });
+      }
+
+      // Wait until the host injects the PluginAPI global before wiring anything up.
+      let waitTries = 0;
+      function waitForPlugin() {
+        if (typeof PluginAPI !== 'undefined' && PluginAPI) {
+          PA = PluginAPI;
+          attachAndInit();
+        } else if (waitTries++ < 100) {
+          setStatus('Connecting to Super Productivity…');
+          setTimeout(waitForPlugin, 100);
+        } else {
+          setStatus('Could not reach the Super Productivity plugin API.', 'error');
+        }
+      }
+
+      waitForPlugin();
+    </script>
+  </body>
+</html>

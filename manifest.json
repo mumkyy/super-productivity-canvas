@@ -1,0 +1,30 @@
+{
+  "id": "canvas-sync",
+  "name": "Canvas Assignment Sync",
+  "version": "1.0.0",
+  "manifestVersion": 1,
+  "minSupVersion": "13.0.0",
+  "description": "Imports upcoming Canvas assignments as scheduled tasks, with one project per course. Desktop only.",
+  "author": "monkymansyt",
+  "iFrame": true,
+  "sidePanel": true,
+  "type": "standard",
+  "icon": "icon.svg",
+  "assets": [],
+  "hooks": [],
+  "permissions": [
+    "nodeExecution",
+    "getAllProjects",
+    "addProject",
+    "addTask",
+    "updateTask",
+    "getTasks",
+    "getArchivedTasks",
+    "getAllTags",
+    "addTag",
+    "persistDataSynced",
+    "loadSyncedData",
+    "showSnack",
+    "showIndexHtmlAsView"
+  ]
+}
